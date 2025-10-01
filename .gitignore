@@ -6,3 +6,22 @@
 expo-env.d.ts
 nativewind-env.d.ts
 # @end expo-cli
+
+# Hidden, machine-specific macOS file
+.DS_Store
+
+# Reproducible dependencies that frequently change
+node_modules/
+
+# Local and environment-specific
+.expo/
+# NOTE: settings.json in this directory will change every time the app is built in ExpoGo
+
+# IntelliJ-specific
+.idea/
+
+# Visual Studio Code-specific
+.vscode/
+
+# Log files
+*.log
