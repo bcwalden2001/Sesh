@@ -1,13 +1,24 @@
-import { Text, View } from "react-native"
+import React from "react";
+import { View, Text } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import Button from "../components/Button";
 
+export default function HomeScreen() {
+    const router = useRouter();
 
+    // @ts-ignore
+    // @ts-ignore
+    return (
+        <SafeAreaView className="flex-1 p-4 bg-gray-100">
 
-
-
-export default function Index() {
-  return (
-    <View className="flex-1 justify-center items-center">
-        <Text className="text-3xl">Welcome to the app Kendama!</Text>
-    </View>
-  );
+            <View className="mt-6">
+                <Button
+                    label="Go to Matches"
+                    color="blue"
+                    onPress={() => router.push("/matches-screen")}
+                />
+            </View>
+        </SafeAreaView>
+    );
 }
