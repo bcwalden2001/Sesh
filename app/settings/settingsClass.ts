@@ -1,5 +1,5 @@
 
-export class Settings {
+export class SettingsClass {
     private _id: string;
     private _value: string;
 
@@ -26,12 +26,12 @@ export class Settings {
 }
 
 // Data representing each settings option in the FlatList
-export let SETTINGS_DATA: Settings[] = [
-    new Settings("general", "General"),
-    new Settings("account", "Account"),
-    new Settings("notifications", "Notifications"),
-    new Settings("language", "Language"),
-    new Settings("privacy", "Privacy"),
-    new Settings("reportBug", "Report bug"),
-    new Settings("about", "About")
+export let SETTINGS_DATA: SettingsClass[] = [
+    new SettingsClass("general", "General"),
+    new SettingsClass("account", "Account"),
+    new SettingsClass("notifications", "Notifications"),
+    new SettingsClass("language", "Language"),
+    new SettingsClass("privacy", "Privacy"),
+    new SettingsClass("reportBug", "Report bug"),
+    new SettingsClass("about", "About")
 ];
