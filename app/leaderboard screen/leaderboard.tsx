@@ -1,7 +1,7 @@
 // app/leaderboard.tsx
 // Author: Zac Palladino
 import {View, Text, StyleSheet, Platform, FlatList} from "react-native";
-import {PlayerRow} from "@/app/PlayerRanks";
+import {PlayerRow} from "./PlayerRanks";
 
 export default function Leaderboard() {
 
