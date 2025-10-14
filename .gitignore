@@ -25,3 +25,5 @@ node_modules/
 
 # Log files
 *.log
+package-lock.json
+package.json

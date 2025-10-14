@@ -1,4 +1,8 @@
 // matches-screen/confirm/[id].tsx
+// Confirmation screen shown when a user wants to join a match from the lobby
+// Displays match details and handles password verification for private matches
+// Users can join as players (if space available) or spectators (if match is full)
+
 import React, { useState } from "react";
 import { View, Text, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -7,12 +11,19 @@ import HostButton from "../components/HostButton";
 import { useMatches } from "../context/MatchesContext";
 
 export default function ConfirmJoinScreen() {
+    // Extract match ID from URL parameters (e.g., /confirm/123 -> id = "123")
     const { id } = useLocalSearchParams<{ id: string }>();
+    
+    // Get matches data and join functions from context
     const { matches, joinPlayer, joinSpectator } = useMatches();
+    
+    // Find the specific match using the ID from URL
     const match = matches.find((m) => m.id === id);
+    
     const router = useRouter();
-    const [password, setPassword] = useState("");
+    const [password, setPassword] = useState("");    // State for password input
 
+    // Handle case where match doesn't exist (invalid ID or match was deleted)
     if (!match) {
         return (
             <SafeAreaView className="flex-1 items-center justify-center bg-gray-100">
@@ -21,30 +32,40 @@ export default function ConfirmJoinScreen() {
         );
     }
 
+    // Determine if match is full and user can only spectate
     const isFull = match.players.length >= match.maxPlayers;
-    const canJoinPlayer = !isFull;
+    const canJoinPlayer = !isFull;  // Can join as player only if not full
 
+    // Handle the join process
     const handleJoin = () => {
         if (canJoinPlayer) {
-            // joining as player
+            // Trying to join as a player
+            
+            // Check password for private matches
             if (match.privacy === "Private" && match.password !== password) {
                 alert("Incorrect password!");
-                return;
+                return;  // Stop execution if password is wrong
             }
-            joinPlayer(match.id, "Player"); // replace with actual player ID
+            
+            // Attempt to join as player (returns true if successful)
+            joinPlayer(match.id, "Player"); // TODO: Replace "Player" with actual user ID/name
             alert(`Joined ${match.name} as a player!`);
         } else {
-            // joining as spectator
-            joinSpectator(match.id, "Player"); // replace with actual spectator ID
+            // Match is full, join as spectator instead
+            joinSpectator(match.id, "Player"); // TODO: Replace "Player" with actual user ID/name
             alert(`Joined ${match.name} as a spectator!`);
         }
-        // @ts-ignore
+        
+        // Navigate back to the matches list after joining
+        // @ts-ignore - TypeScript warning for navigation
         router.push("/matches-screen");
     };
 
     return (
         <SafeAreaView className="flex-1 bg-gray-100 p-4">
             <Text className="text-2xl font-bold mb-6">Confirm Join</Text>
+            
+            {/* Display match information for user review */}
             <Text className="text-lg mb-2">Match: {match.name}</Text>
             <Text className="text-lg mb-2">Difficulty: {match.difficulty}</Text>
             <Text className="text-lg mb-4">
@@ -52,7 +73,7 @@ export default function ConfirmJoinScreen() {
             </Text>
             <Text className="text-lg mb-4">Privacy: {match.privacy}</Text>
 
-            {/* Password input only if private & can join as player */}
+            {/* Password input - only shown for private matches when joining as player */}
             {canJoinPlayer && match.privacy === "Private" && (
                 <>
                     <Text className="text-lg mb-2">Enter Password</Text>
@@ -60,18 +81,20 @@ export default function ConfirmJoinScreen() {
                         value={password}
                         onChangeText={setPassword}
                         placeholder="Password"
-                        secureTextEntry
+                        secureTextEntry                    // Hide password text for security
                         className="border border-gray-300 rounded-lg p-3 bg-white mb-4"
                     />
                 </>
             )}
 
+            {/* Join button - text changes based on availability */}
             <HostButton
                 label={canJoinPlayer ? "Join as Player" : "Join as Spectator"}
-                selected
+                selected                               // Highlighted style for primary action
                 onPress={handleJoin}
             />
 
+            {/* Cancel button to go back without joining */}
             <View className="mt-4">
                 <HostButton label="Cancel" selected={false} onPress={() => router.back()} />
             </View>
