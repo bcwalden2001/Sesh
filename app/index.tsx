@@ -15,7 +15,7 @@ export default function HomeScreen() {
                     <Button
                         label="Go to Leaderboard"
 
-                        onPress={() => router.push("/leaderboard")}
+                        onPress={() => router.push("./leaderboard")}
                     />
                 </View>
 
@@ -26,7 +26,7 @@ export default function HomeScreen() {
                         onPress={() => router.push("/matches-screen")}
                     />
                 </View>
-            </View>
+            
         </SafeAreaView>
     );
 }
