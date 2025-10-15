@@ -13,7 +13,7 @@ export default function Index() {
                     <Button
                         title="Go to Leaderboard"
                         color="blue"
-                        onPress={() => router.push("/leaderboard")}
+                        onPress={() => router.push("/leaderboard screen/leaderboard")}
                     />
                 </View>
 
