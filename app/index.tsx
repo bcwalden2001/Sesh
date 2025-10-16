@@ -7,7 +7,7 @@ export default function HomeScreen() {
     const router = useRouter();
 
     // @ts-ignore
-    // @ts-ignore
+   
     return (
         <SafeAreaView className="flex-1 p-4 bg-gray-100">
 
