@@ -26,6 +26,14 @@ export default function HomeScreen() {
                         onPress={() => router.push("/matches-screen")}
                     />
                 </View>
+
+            <View className="mt-6 w-40">
+                <Button
+                    label="Go to Sign In"
+
+                    onPress={() => router.push("/(auth)/SignIn")}
+                />
+            </View>
             
         </SafeAreaView>
     );
