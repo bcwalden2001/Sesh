@@ -15,6 +15,9 @@
     "@react-navigation/bottom-tabs": "^7.4.0",
     "@react-navigation/elements": "^2.6.3",
     "@react-navigation/native": "^7.1.8",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
     "expo": "~54.0.10",
     "expo-camera": "~17.0.8",
     "expo-constants": "~18.0.8",
@@ -29,8 +32,10 @@
     "expo-symbols": "~1.0.7",
     "expo-system-ui": "~6.0.7",
     "expo-web-browser": "~15.0.7",
+    "express": "^5.1.0",
     "lucide-react": "^0.546.0",
     "lucide-react-native": "^0.546.0",
+    "mysql2": "^3.15.2",
     "nativewind": "^4.2.1",
     "prettier-plugin-tailwindcss": "^0.5.14",
     "react": "19.1.0",
@@ -46,10 +51,29 @@
     "tailwindcss": "^3.4.17"
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.8.1",
     "@types/react": "~19.1.0",
     "eslint": "^9.25.0",
     "eslint-config-expo": "~10.0.0",
+    "nodemon": "^3.1.10",
+    "ts-node": "^10.9.2",
     "typescript": "~5.9.2"
   },
-  "private": true
+  "private": true,
+  "description": "**Sesh** is an interactive multiplayer experience for those wanting to participate in real-time competition against other Kendama players around the world. Featuring a robust assortment of features such as skill-based matchmaking, live video feed matches, a global leaderboard, profile customization, and much more, Sesh aims to create a platform for Kendama players of all skill levels to play and interact with each other regardless of real-life limitations. Designed and built for mobile platforms, Sesh aims to bring usability to as many users as possible.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CSC-450-Software-Engineering-2025/class-projects-team-3.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/CSC-450-Software-Engineering-2025/class-projects-team-3/issues"
+  },
+  "homepage": "https://github.com/CSC-450-Software-Engineering-2025/class-projects-team-3#readme"
 }
