@@ -1,148 +1,86 @@
-import React, { useState, FC } from 'react';
-import {
-    SafeAreaView,
-    View,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    StyleSheet,
-    Alert,
-} from 'react-native';
-//import Icon from 'react-native-vector-icons/Feather';
+import React, { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 
-const SignInScreen: FC = () => {
+// This component now uses standard web navigation instead of expo-router.
+const SignInScreen = () => {
+    // We replace the useRouter hook with direct browser navigation.
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
-    const [email, setEmail] = useState<string>('');
-    const [password, setPassword] = useState<string>('');
-    const [isPasswordVisible, setIsPasswordVisible] = useState<boolean>(false);
-
-    const handleSignIn = (): void => {
+    const handleSubmit = () => {
         if (!email.trim() || !password.trim()) {
-            Alert.alert('Validation Error', 'Please enter both email and password.');
+            // In a real app, you'd show a more elegant error message here.
+            alert('Please enter both email and password.');
             return;
         }
 
-        console.log({ email, password });
-        Alert.alert('Signing In...', `Email: ${email}`);
+        // --- Authentication logic would go here ---
+        // For example, you would call your backend API to verify credentials.
+        // If the login is successful, you navigate the user.
+
+        console.log('Signing in with:', { email });
+
+        // This line navigates the user to the homepage.
+        // window.location.replace() is used to prevent the user from
+        // going back to the sign-in screen using the browser's back button.
+        window.location.replace('/');
     };
 
     return (
-        <SafeAreaView style={styles.container}>
-            <View style={styles.formContainer}>
-                <Text style={styles.title}>Sign In</Text>
+        <div className="flex items-center justify-center min-h-screen bg-white px-5">
+            <div className="w-full max-w-md">
+                <h1 className="text-5xl font-bold text-black mb-10 text-center">Sign In</h1>
 
-                {/* Email Input */}
-                <View style={styles.inputWrapper}>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="email"
-                        placeholderTextColor="#888"
-                        value={email}
-                        onChangeText={setEmail}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                    />
-                </View>
+                <div>
+                    <div className="mb-4">
+                        <input
+                            type="email"
+                            placeholder="Email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            className="w-full px-4 py-4 text-base bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                            autoComplete="email"
+                        />
+                    </div>
 
-                {/* Password Input */}
-                <View style={styles.inputWrapper}>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="password"
-                        placeholderTextColor="#888"
-                        value={password}
-                        onChangeText={setPassword}
-                        secureTextEntry={!isPasswordVisible} // Hide or show password
-                    />
-                    <TouchableOpacity onPress={() => setIsPasswordVisible(!isPasswordVisible)}>
-                        {/*<Icon*/}
-                        {/*    name={isPasswordVisible ? 'eye' : 'eye-off'}*/}
-                        {/*    size={22}*/}
-                        {/*    color="#888"*/}
-                        {/*    style={styles.icon}*/}
-                        {/*/>*/}
-                    </TouchableOpacity>
-                </View>
+                    <div className="relative mb-4">
+                        <input
+                            type={isPasswordVisible ? 'text' : 'password'}
+                            placeholder="Password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className="w-full px-4 py-4 text-base bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                            autoComplete="current-password"
+                        />
+                        <button
+                            onClick={() => setIsPasswordVisible(!isPasswordVisible)}
+                            className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                            aria-label={isPasswordVisible ? "Hide password" : "Show password"}
+                        >
+                            {isPasswordVisible ? <Eye size={22} /> : <EyeOff size={22} />}
+                        </button>
+                    </div>
 
-                {/* Sign In Button */}
-                <TouchableOpacity style={styles.button} onPress={handleSignIn}>
-                    <Text style={styles.buttonText}>Sign In</Text>
-                </TouchableOpacity>
+                    <button
+                        onClick={handleSubmit}
+                        className="w-full bg-blue-600 text-white py-5 rounded-lg text-lg font-bold mt-5 mb-8 hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                    >
+                        Sign In
+                    </button>
 
-                {/* Bottom Links */}
-                <View style={styles.linksContainer}>
-                    <TouchableOpacity>
-                        <Text style={styles.linkText}>Forgot password?</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity>
-                        <Text style={[styles.linkText, styles.createAccountText]}>CREATE ACCOUNT</Text>
-                    </TouchableOpacity>
-                </View>
-            </View>
-        </SafeAreaView>
+                    <div className="text-center">
+                        <button className="text-gray-500 text-sm mb-5 hover:text-gray-700 block mx-auto">
+                            Forgot password?
+                        </button>
+                        <button className="text-black text-sm font-bold hover:text-gray-700">
+                            CREATE ACCOUNT
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     );
 };
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#FFFFFF',
-        justifyContent: 'center',
-        paddingHorizontal: 20,
-    },
-    formContainer: {
-        width: '100%',
-    },
-    title: {
-        fontSize: 40,
-        fontWeight: 'bold',
-        color: '#000000',
-        marginBottom: 40,
-        textAlign: 'left',
-    },
-    inputWrapper: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#F7F7F7',
-        borderWidth: 1,
-        borderColor: '#E0E0E0',
-        borderRadius: 8,
-        marginBottom: 15,
-    },
-    input: {
-        flex: 1,
-        padding: 15,
-        fontSize: 16,
-        color: '#333',
-    },
-    icon: {
-        paddingHorizontal: 15,
-    },
-    button: {
-        backgroundColor: '#3461FD',
-        paddingVertical: 18,
-        borderRadius: 8,
-        alignItems: 'center',
-        marginTop: 20,
-        marginBottom: 30,
-    },
-    buttonText: {
-        color: '#FFFFFF',
-        fontSize: 18,
-        fontWeight: 'bold',
-    },
-    linksContainer: {
-        alignItems: 'center',
-    },
-    linkText: {
-        color: '#888',
-        fontSize: 14,
-        marginBottom: 20,
-    },
-    createAccountText: {
-        color: '#333',
-        fontWeight: 'bold',
-    },
-});
 
 export default SignInScreen;
