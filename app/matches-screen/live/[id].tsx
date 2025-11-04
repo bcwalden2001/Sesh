@@ -4,7 +4,7 @@
 // This is the core gameplay experience of the app
 
 import React, { useState, useEffect, useRef } from "react";
-import { View, Text, ScrollView, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, ScrollView, TextInput, KeyboardAvoidingView, Platform, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Camera, CameraView } from "expo-camera";
@@ -24,7 +24,7 @@ export default function LiveMatchScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
     
     // Get matches data from global context
-    const { matches } = useMatches();
+    const { matches, removeMatch } = useMatches();
     const match = matches.find((m) => m.id === id);
     
     const router = useRouter();
@@ -39,8 +39,14 @@ export default function LiveMatchScreen() {
     // State to track if user is spectating or playing
     const [isSpectator, setIsSpectator] = useState(false);
     
+    // State to track if user has scrolled up from the bottom
+    const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+    
     // Reference to camera component for potential future controls
     const cameraRef = useRef<CameraView>(null);
+    
+    // Reference to chat ScrollView for auto-scrolling
+    const chatScrollViewRef = useRef<ScrollView>(null);
 
     // Request camera permissions when component mounts
     useEffect(() => {
@@ -53,10 +59,40 @@ export default function LiveMatchScreen() {
     // Determine user role (player or spectator) based on match state
     useEffect(() => {
         if (match) {
-            // User is spectator if match is full (has maximum players)
-            setIsSpectator(match.players.length >= match.maxPlayers);
+            // TODO: Implement proper user identification
+            // For now, we'll determine spectator status based on whether the match is full
+            // When user management is implemented, this should check if the current user
+            // is in the players array or spectators array
+            const currentUserIsInPlayers = match.players.includes("Host") || match.players.includes("Player");
+            const matchIsFull = match.players.length >= match.maxPlayers;
+            
+            // User is spectator if they're not in the players list and match is full
+            setIsSpectator(!currentUserIsInPlayers && matchIsFull);
         }
     }, [match]);
+
+    // Auto-scroll chat to bottom when new messages are added
+    useEffect(() => {
+        if (chatMessages.length > 0 && chatScrollViewRef.current) {
+            // Only auto-scroll if user is at the bottom (not scrolled up)
+            // This prevents interrupting users who are reading older messages
+            if (!showScrollToBottom) {
+                setTimeout(() => {
+                    chatScrollViewRef.current?.scrollToEnd({ animated: true });
+                }, 100);
+            }
+        }
+    }, [chatMessages, showScrollToBottom]);
+
+    // Scroll to bottom when component mounts (if there are existing messages)
+    useEffect(() => {
+        if (chatMessages.length > 0) {
+            // Slightly longer delay for initial scroll to ensure everything is rendered
+            setTimeout(() => {
+                chatScrollViewRef.current?.scrollToEnd({ animated: false });
+            }, 300);
+        }
+    }, []); // Empty dependency array means this runs only once on mount
 
     // Handle sending a new chat message
     const handleSendMessage = () => {
@@ -71,20 +107,53 @@ export default function LiveMatchScreen() {
             // Add new message to chat history
             setChatMessages([...chatMessages, newMessage]);
             setMessageInput("");                    // Clear input field
+            
+            // Always scroll to bottom after sending a message (user initiated action)
+            setTimeout(() => {
+                chatScrollViewRef.current?.scrollToEnd({ animated: true });
+                setShowScrollToBottom(false); // Hide scroll button since we're at bottom
+            }, 50);
         }
     };
 
     // Handle ending the match and returning to matches list
     const handleEndMatch = () => {
-        // TODO: Add logic to properly end match, update match state, notify other players
-        router.push("./matches-screen");
+        if (id) {
+            // Remove the match from the context when it ends
+            removeMatch(id);
+        }
+        
+        // Navigate back to the matches lobby
+        // Using replace instead of push to prevent going back to ended match
+        router.replace("/matches-screen");
+    };
+
+    // Handle scroll events to show/hide scroll to bottom button
+    const handleScroll = (event: any) => {
+        const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
+        const isAtBottom = layoutMeasurement.height + contentOffset.y >= contentSize.height - 20;
+        setShowScrollToBottom(!isAtBottom && chatMessages.length > 0);
+    };
+
+    // Handle scroll to bottom button press
+    const scrollToBottom = () => {
+        chatScrollViewRef.current?.scrollToEnd({ animated: true });
+        setShowScrollToBottom(false);
     };
 
     // Handle case where match doesn't exist
     if (!match) {
         return (
             <SafeAreaView className="flex-1 items-center justify-center bg-gray-100">
-                <Text className="text-xl">Match not found</Text>
+                <Text className="text-xl font-bold mb-2">Match Not Found</Text>
+                <Text className="text-gray-600 mb-4 text-center px-4">
+                    This match may have ended or been removed.
+                </Text>
+                <Button
+                    label="Back to Matches"
+                    color="indigo"
+                    onPress={() => router.replace("/matches-screen")}
+                />
             </SafeAreaView>
         );
     }
@@ -201,10 +270,21 @@ export default function LiveMatchScreen() {
                         </Text>
                         
                         {/* Scrollable message list */}
-                        <ScrollView className="flex-1 bg-gray-900 rounded-lg p-2">
+                        <ScrollView 
+                            ref={chatScrollViewRef}
+                            className="flex-1 bg-gray-900 rounded-lg p-2"
+                            showsVerticalScrollIndicator={false}
+                            keyboardShouldPersistTaps="handled"
+                            onScroll={handleScroll}
+                            scrollEventThrottle={16}
+                            maintainVisibleContentPosition={{
+                                minIndexForVisible: 0,
+                                autoscrollToTopThreshold: 10
+                            }}
+                        >
                             {chatMessages.map((msg) => (
-                                <View key={msg.id} className="mb-2">
-                                    <Text className="text-white">
+                                <View key={msg.id} className="mb-3 px-1">
+                                    <Text className="text-white leading-5">
                                         {/* Username in indigo, message in white */}
                                         <Text className="font-bold text-indigo-400">
                                             {msg.username}:{" "}
@@ -221,6 +301,16 @@ export default function LiveMatchScreen() {
                                 </Text>
                             )}
                         </ScrollView>
+                        
+                        {/* Scroll to bottom button (appears when user scrolls up) */}
+                        {showScrollToBottom && (
+                            <TouchableOpacity 
+                                onPress={scrollToBottom}
+                                className="absolute bottom-2 right-2 bg-indigo-500 w-8 h-8 rounded-full items-center justify-center shadow-lg"
+                            >
+                                <Text className="text-white font-bold text-lg">↓</Text>
+                            </TouchableOpacity>
+                        )}
                     </View>
 
                     {/* Chat Input Area */}

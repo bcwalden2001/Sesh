@@ -22,6 +22,7 @@ interface MatchesContextType {
     addMatch: (match: Omit<Match, "players" | "maxPlayers" | "spectators">) => void;  // Create new match
     joinPlayer: (matchId: string, playerName: string) => boolean;  // Join as player, returns success
     joinSpectator: (matchId: string, spectatorName: string) => void;  // Join as spectator
+    removeMatch: (matchId: string) => void;              // Remove ended match from list
 }
 
 // Create React Context with undefined default (will be provided by MatchesProvider)
@@ -38,7 +39,7 @@ export function MatchesProvider({ children }: { children: ReactNode }) {
             ...prev,                     // Keep all existing matches
             {
                 ...match,                // Spread the new match data
-                players: [],             // Initialize with no players
+                players: ["Host"],       // Initialize with host as first player (TODO: Replace with actual user name)
                 maxPlayers: 2,           // Set maximum players to 2 for kendama matches
                 spectators: [],          // Initialize with no spectators
             },
@@ -88,9 +89,14 @@ export function MatchesProvider({ children }: { children: ReactNode }) {
         setMatches(newMatches);
     };
 
+    // Function to remove a match from the list (when match ends)
+    const removeMatch = (matchId: string) => {
+        setMatches((prev) => prev.filter((match) => match.id !== matchId));
+    };
+
     // Provide the state and functions to all child components
     return (
-        <MatchesContext.Provider value={{ matches, addMatch, joinPlayer, joinSpectator }}>
+        <MatchesContext.Provider value={{ matches, addMatch, joinPlayer, joinSpectator, removeMatch }}>
             {children}
         </MatchesContext.Provider>
     );

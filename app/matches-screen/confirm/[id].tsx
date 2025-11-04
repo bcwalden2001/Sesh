@@ -48,17 +48,21 @@ export default function ConfirmJoinScreen() {
             }
             
             // Attempt to join as player (returns true if successful)
-            joinPlayer(match.id, "Player"); // TODO: Replace "Player" with actual user ID/name
-            alert(`Joined ${match.name} as a player!`);
+            const joinSuccess = joinPlayer(match.id, "Player"); // TODO: Replace "Player" with actual user ID/name
+            if (joinSuccess) {
+                alert(`Joined ${match.name} as a player!`);
+                // Navigate to live match after successfully joining
+                router.push(`/matches-screen/live/${match.id}`);
+            } else {
+                alert("Failed to join match. It may be full.");
+            }
         } else {
             // Match is full, join as spectator instead
-            joinSpectator(match.id, "Player"); // TODO: Replace "Player" with actual user ID/name
+            joinSpectator(match.id, "Spectator"); // TODO: Replace "Spectator" with actual user ID/name
             alert(`Joined ${match.name} as a spectator!`);
+            // Navigate to live match as spectator
+            router.push(`/matches-screen/live/${match.id}`);
         }
-        
-        // Navigate back to the matches list after joining
-        // @ts-ignore - TypeScript warning for navigation
-        router.push("/matches-screen");
     };
 
     return (
