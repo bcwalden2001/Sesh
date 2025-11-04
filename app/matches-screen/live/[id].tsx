@@ -4,7 +4,11 @@
 // This is the core gameplay experience of the app
 
 import React, { useState, useEffect, useRef } from "react";
+<<<<<<< HEAD
 import { View, Text, ScrollView, TextInput, KeyboardAvoidingView, Platform, TouchableOpacity, Alert } from "react-native";
+=======
+import { View, Text, ScrollView, TextInput, KeyboardAvoidingView, Platform, TouchableOpacity } from "react-native";
+>>>>>>> 74f3841a (Fixed #29,#30,#31)
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Camera, CameraView } from "expo-camera";
@@ -60,9 +64,12 @@ export default function LiveMatchScreen() {
     // State to track if user has scrolled up from the bottom
     const [showScrollToBottom, setShowScrollToBottom] = useState(false);
     
+<<<<<<< HEAD
     // State to track recently clicked letters for animation
     const [recentlyClicked, setRecentlyClicked] = useState<{[key: string]: boolean}>({});
     
+=======
+>>>>>>> 74f3841a (Fixed #29,#30,#31)
     // Reference to camera component for potential future controls
     const cameraRef = useRef<CameraView>(null);
     
@@ -115,6 +122,7 @@ export default function LiveMatchScreen() {
         }
     }, []); // Empty dependency array means this runs only once on mount
 
+<<<<<<< HEAD
     // Handle game end detection
     useEffect(() => {
         if (gameState.isGameEnded && gameState.winner && gameState.loser) {
@@ -135,6 +143,8 @@ export default function LiveMatchScreen() {
         }
     }, [gameState.isGameEnded, gameState.winner, gameState.loser]);
 
+=======
+>>>>>>> 74f3841a (Fixed #29,#30,#31)
     // Handle sending a new chat message
     const handleSendMessage = () => {
         if (messageInput.trim()) {
@@ -159,6 +169,7 @@ export default function LiveMatchScreen() {
 
     // Handle ending the match and returning to matches list
     const handleEndMatch = () => {
+<<<<<<< HEAD
         // If game is still ongoing, ask for confirmation
         if (!gameState.isGameEnded) {
             Alert.alert(
@@ -180,6 +191,8 @@ export default function LiveMatchScreen() {
     };
 
     const endMatchConfirmed = () => {
+=======
+>>>>>>> 74f3841a (Fixed #29,#30,#31)
         if (id) {
             // Remove the match from the context when it ends
             removeMatch(id);
@@ -201,6 +214,7 @@ export default function LiveMatchScreen() {
     const scrollToBottom = () => {
         chatScrollViewRef.current?.scrollToEnd({ animated: true });
         setShowScrollToBottom(false);
+<<<<<<< HEAD
     };
 
     // Add a letter to the specified player (1 or 2)
@@ -395,6 +409,8 @@ export default function LiveMatchScreen() {
                 </View>
             </View>
         );
+=======
+>>>>>>> 74f3841a (Fixed #29,#30,#31)
     };
 
     // Handle case where match doesn't exist
