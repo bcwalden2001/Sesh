@@ -1,4 +1,10 @@
+<<<<<<< HEAD
 node_modules/
 dist/
 .env
+=======
+node_modules/
+dist/
+.env
+>>>>>>> 9300e526 (First stage for backend)
 *.log
