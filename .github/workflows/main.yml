@@ -23,7 +23,7 @@ jobs:                       # A workflow is made of one or more jobs
                                                 # Super-Linter uses history to compare changes vs the base branch.
 
       - name: Lint Code Base                    # Another step label
-        uses: super-linter/super-linter@v6      # Run GitHub's multi-language Super-Linter action
+        uses: super-linter/super-linter@v7      # Run GitHub's multi-language Super-Linter action
         env:                                    # Environment variables configure how the action behaves
           VALIDATE_ALL_CODEBASE: false          # false = on PRs, lint ONLY changed files (faster).
                                                 # Set to true if you want to lint the entire repo every time.
