@@ -1,5 +1,5 @@
 // src/server.ts
-import express from 'express';
+import express, { Request, Response } from 'express';
 import mysql from 'mysql2/promise';
 import bcrypt from 'bcrypt';
 import cors from 'cors';
@@ -10,9 +10,11 @@ dotenv.config();
 const app = express();
 const port = process.env.PORT || 3001;
 
+// --- Middleware ---
 app.use(cors());
 app.use(express.json());
 
+// --- MySQL Database Connection ---
 const dbPool = mysql.createPool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
@@ -23,25 +25,49 @@ const dbPool = mysql.createPool({
     queueLimit: 0
 });
 
-const app = express();
-const port = 3001; // Your API will run on a different port than React
+// --- API Endpoint for Registration ---
+app.post('/api/auth/register', async (req: Request, res: Response) => {
+    const { username, email, password } = req.body;
 
-// --- Middleware ---
-// Enable CORS (Cross-Origin Resource Sharing) so your React app can call the API
-app.use(cors());
-// Parse incoming JSON request bodies
-app.use(express.json());
+    if (!username || !email || !password) {
+        return res.status(400).json({ message: 'Username, email, and password are required.' });
+    }
 
-// --- MySQL Database Connection ---
-// NEVER hardcode credentials. Use environment variables (.env file) in a real app.
-const dbPool = mysql.createPool({
-    host: 'your_db_host', // e.g., 'localhost' or an IP
-    user: 'your_db_user',
-    password: 'your_db_password',
-    database: 'sesh_db', // The database you created
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0
+    try {
+        // 1. Check if user already exists
+        const [existingUsers]: any = await dbPool.query(
+            'SELECT UserID FROM User WHERE Email = ? OR Username = ?',
+            [email, username]
+        );
+
+        if (existingUsers.length > 0) {
+            return res.status(409).json({ message: 'User with this email or username already exists.' });
+        }
+
+        // 2. Hash the password
+        const saltRounds = 10;
+        const hashedPassword = await bcrypt.hash(password, saltRounds);
+
+        // 3. Insert the new user into the database
+        const [result]: any = await dbPool.query(
+            'INSERT INTO User (Username, Email, Password) VALUES (?, ?, ?)',
+            [username, email, hashedPassword]
+        );
+
+        console.log(`New user ${username} (ID: ${result.insertId}) registered successfully.`);
+
+        res.status(201).json({
+            message: 'Registration successful!',
+            user: {
+                userId: result.insertId,
+                username: username,
+            }
+        });
+
+    } catch (error) {
+        console.error('Registration error:', error);
+        res.status(500).json({ message: 'An internal server error occurred.' });
+    }
 });
 
 // --- API Endpoint for Login ---
@@ -53,35 +79,26 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
     }
 
     try {
-        // 1. Find the user in the database
         const [rows]: any = await dbPool.query(
             'SELECT UserID, Username, Password FROM User WHERE Email = ?',
             [email]
         );
 
         if (rows.length === 0) {
-            // User not found. Send a generic error for security.
             return res.status(401).json({ message: 'Invalid email or password.' });
         }
 
         const user = rows[0];
-
-        // 2. Compare the provided password with the hashed password in the DB
         const isPasswordValid = await bcrypt.compare(password, user.Password);
 
         if (!isPasswordValid) {
-            // Password incorrect. Send a generic error.
             return res.status(401).json({ message: 'Invalid email or password.' });
         }
 
-        // 3. Login is successful!
-        // In a real app, you would create a JWT (JSON Web Token) here.
-        // For this example, we'll just send a success message.
         console.log(`User ${user.Username} (ID: ${user.UserID}) logged in successfully.`);
 
         res.status(200).json({
             message: 'Login successful!',
-            // token: 'your-generated-jwt-token', // You would send a token back
             user: {
                 userId: user.UserID,
                 username: user.Username,
@@ -93,8 +110,6 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
         res.status(500).json({ message: 'An internal server error occurred.' });
     }
 });
-
-// (You would also add a '/api/auth/register' endpoint for your Create Account screen)
 
 // Start the server
 app.listen(port, () => {
