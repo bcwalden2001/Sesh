@@ -116,7 +116,7 @@ const SignInScreen = () => {
                         <a href="/forgot-password" className="text-gray-500 text-sm mb-5 hover:text-gray-700 block mx-auto">
                             Forgot password?
                         </a>
-                        <a href="/create-account" className="text-black text-sm font-bold hover:text-gray-700">
+                        <a href="/CreateAccount" className="text-black text-sm font-bold hover:text-gray-700">
                             CREATE ACCOUNT
                         </a>
                     </div>
