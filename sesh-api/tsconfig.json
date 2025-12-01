@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> main
 {
   "compilerOptions": {
     "target": "ES2020",
@@ -11,4 +15,22 @@
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules"]
+<<<<<<< HEAD
+=======
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules"]
+>>>>>>> 9300e526 (First stage for backend)
+=======
+>>>>>>> main
 }
