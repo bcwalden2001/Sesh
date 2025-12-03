@@ -1,0 +1,32 @@
+# This file tells GitHub Actions what automation to run for this repo.
+# Save it at: .github/workflows/lint.yml (any filename is fine)
+
+name: Lint Code Base  # A display name you'll see in the Actions tab and on each run
+
+on:  # "on" defines WHEN this workflow should run
+  pull_request:            # Run the workflow for pull request events
+    branches: [ main ]     # ...but only when the PR targets the 'main' branch
+  workflow_dispatch:        # Also allow manual runs from the Actions tab (a "Run workflow" button)
+
+permissions: read-all       # Default the GITHUB_TOKEN permissions to READ-ONLY for safety (least privilege)
+
+jobs:                       # A workflow is made of one or more jobs
+  lint:                     # This is the job's ID (an internal name you can reference if needed)
+    name: Lint Code Base    # A friendly display name for the job shown in logs/UI
+    runs-on: ubuntu-latest  # Tell GitHub which virtual machine image to use (Linux Ubuntu)
+
+    steps:                  # A job runs steps in order, top to bottom
+      - name: Checkout code                     # Step label shown in the UI/logs
+        uses: actions/checkout@v4               # Use the official checkout action to pull your repo onto the VM
+        with:
+          fetch-depth: 0                        # Grab full Git history (not just the latest commit).
+                                                # Super-Linter uses history to compare changes vs the base branch.
+
+      - name: Lint Code Base                    # Another step label
+        uses: super-linter/super-linter@v6.9.0      # Run GitHub's multi-language Super-Linter action
+        env:                                    # Environment variables configure how the action behaves
+          VALIDATE_ALL_CODEBASE: false          # false = on PRs, lint ONLY changed files (faster).
+                                                # Set to true if you want to lint the entire repo every time.
+          DEFAULT_BRANCH: main                  # The branch Super-Linter compares against for "changed files" logic
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Auto-generated token for this workflow run.
+                                                    # Lets actions read repo metadata/PR info without storing a password.
